@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý hiện vật</title>
+</head>
+<body>
+<h1>Quản lý hiện vật bảo tàng</h1>
+
+<div th:if="${successMessage}" style="color:green" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" style="color:red" th:text="${errorMessage}"></div>
+
+<p>
+    <a href="/artifacts/new">Thêm mới</a>
+</p>
+
+<form action="/artifacts" method="get">
+    <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm..."/>
+    <button type="submit">Tìm</button>
+    <a th:if="${keyword}" href="/artifacts">Xóa tìm kiếm</a>
+</form>
+
+<div th:if="${artifacts != null and artifacts.size() > 0}">
+    <table border="1">
+        <tr bgcolor="#f2f2f2">
+            <th>ID</th><th>Tên hiện vật</th><th>Nguồn gốc</th><th>Ngày tiếp nhận</th><th>Thao tác</th>
+        </tr>
+        <tr th:each="item : ${artifacts}">
+            <td th:text="${item.id}"></td>
+            <td th:text="${item.name}"></td>
+            <td th:text="${item.origin}"></td>
+            <td th:text="${#temporals.format(item.date, 'dd/MM/yyyy')}"></td>
+            <td>
+                <a th:href="@{/artifacts/edit/{id}(id=${item.id})}">Sửa</a>
+                <a href="#" th:data-id="${item.id}" th:data-name="${item.name}" onclick="confirmDelete(this)">Xóa</a>
+            </td>
+        </tr>
+    </table>
+
+    <div th:if="${totalPages > 0}">
+        <a th:if="${currentPage > 0}" th:href="@{/artifacts(page=0, keyword=${keyword})}">[Đầu]</a>
+        <a th:if="${currentPage > 0}" th:href="@{/artifacts(page=${currentPage - 1}, keyword=${keyword})}">[Trước]</a>
+
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a th:if="${i == currentPage}" style="font-weight:bold" th:text="${i + 1}"></a>
+                <a th:unless="${i == currentPage}" th:href="@{/artifacts(page=${i}, keyword=${keyword})}" th:text="${i + 1}"></a>
+            </span>
+
+        <a th:if="${currentPage + 1 < totalPages}" th:href="@{/artifacts(page=${currentPage + 1}, keyword=${keyword})}">[Sau]</a>
+        <a th:if="${currentPage + 1 < totalPages}" th:href="@{/artifacts(page=${totalPages - 1}, keyword=${keyword})}">[Cuối]</a>
+    </div>
+</div>
+
+<div th:if="${artifacts == null or artifacts.size() == 0}" style="color:gray">
+    <span th:text="${emptyMessage != null ? emptyMessage : 'Hiện chưa có hiện vật nào'}"></span>
+</div>
+
+<script>
+    function confirmDelete(element) {
+        var name = element.getAttribute('data-name');
+        if(confirm('Xóa "' + name + '" ?')) {
+            window.location.href = '/artifacts/delete/' + element.getAttribute('data-id');
+        }
+    }
+</script>
+</body>
+</html>
